@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: BSD-3-Clause
+namespace: cross-site-scripting
+
+challenge:
+  name: tactical-precision-disarray
+  category: cross-site-scripting
+
+image:
+  repository: ghcr.io/open-education-hub/web-security/cross-site-scripting/tactical-precision-disarray
+  tag: latest
+  pullPolicy: Always
+
+containerPort: 8080
+
+service:
+  type: NodePort
+  port: 80
+  nodePort: 30023
+
+# Chromium does not start with the chart's default 100m CPU / 128Mi.
+resources:
+  limits:
+    cpu: 1000m
+    memory: 768Mi
+  requests:
+    cpu: 100m
+    memory: 256Mi
+
+healthCheck:
+  enabled: true
+  path: "/"
+  initialDelaySeconds: 5
+  periodSeconds: 15
