@@ -145,7 +145,9 @@ A DOM Based XSS attack against this page can be accomplished by sending the foll
 
 Blind XSS is a form of persistent (or stored) XSS where the malicious payload executes in a different environment from where it was injected, meaning its effectiveness cannot be determined immediately. The payload in this case will be triggered(executed) in the instance of another user, let's say an admin for our example, the moment the website gets on loaded on their end.
 
-//HERE SHOULD BE ADDED A GIF SHOWING HOW THE EXPLOIT WORKS
+![BLIND XSS First Scenario Steps](../media/blind-xss-inline.png)
+![BLIND XSS Second Scenario Steps](../media/blind-xss-external.png)
+![BLIND XSS GIF](../media/blind-xss-sequence.gif)
 
 ### Example
 
@@ -162,11 +164,7 @@ Content: Had a great time there!
 
 If we would insert the following line in one of the input fileds:
 
-```html
-<script>
-    alert("Caught you without looking!");
-</script>
-```
+`<script>alert("Caught you without looking!");</script>`
 
 We would end up with the specific JavaScript command loaded inside the database as a seemingly proper and legit input.
 
