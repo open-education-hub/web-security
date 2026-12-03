@@ -1,36 +1,46 @@
+# Name: `Retrogenesis`
 
+## Description
 
-Name: Web: Challenges: Retrogenesis
-Description
------------
-A more complex challenge for reflected XSS, derived from the tactical precision disarray.
+A more complex reflected cross-site scripting challenge, derived from Tactical Precision Disarray.
 
-Hint: there are some get parameters available, again.
+Make the admin bot pop an alert to get the flag from http://141.85.224.101:30024.
 
-No instrument or programming should be needed to solve this challenge.
+The admin visits any page of the challenge you send at `/report/`, and clicks `Submit` on it.
 
+Hint: there are some `GET` parameters available, again.
 
 Score: 50
 
-Vulnerability
--------------
+## Vulnerability
 
-Constructed payload by multiple fields.
+Reflected cross-site scripting, with the payload built from multiple fields.
+The fields of the last level (`field411` to `field444`, at most 5 characters each) are pre-filled from `GET` parameters with the same names.
+After `Submit`, their values move up level by level and are glued together in this order:
+`field411`, `field433`, `field424`, `field414`, `field423`, `field422`, `field431`, `field443`.
+The result is printed in the first level without escaping.
 
+## Exploit
 
-Exploit
--------
+We split `<script>alert(1)</script>` in pieces of at most 5 characters and put them in the right fields:
 
-No need for one it can be  tried easily manually.
+```text
+/?field411=<scri&field433=pt>al&field424=ert(1&field414=)</sc&field423=ript>
+```
 
-or go to sol.txt.
+We report this path (URL-encoded) to the admin.
+The admin bot opens it, clicks `Submit`, the script runs and the report page shows the flag.
 
-Environment
------------
+Script in `./sol/solution.sh`
 
-django and python 
+## Environment
 
-Deploy
-------
+Django web application with a headless Chromium admin bot (Playwright), which can be deployed as a Docker container using files in `deploy/` folder.
 
-bash deploy.sh
+## Deploy
+
+Copy `deploy/` folder and run `make run`.
+
+If you need to update the image and container, remove the old container with `make clean` and update the image (and container) using `make`.
+
+It is not possible to update the container without updating the image first.

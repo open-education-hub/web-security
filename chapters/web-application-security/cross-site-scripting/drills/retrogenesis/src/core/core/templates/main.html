@@ -12,7 +12,9 @@
   </style>
 </head>
 <body>
-  <h1>Retrogenesis {{invalid}}</h1>
+  <h1>Retrogenesis {{ invalid }}</h1>
+
+  <p>Found something interesting? <a href="/report/">Report a link to the admin</a>.</p>
 
   <hr>
 
@@ -24,10 +26,7 @@
           {{ field.label_tag }} {{ field }}
       </div>
       {% endfor %}
-      {{ result | safe}}
-      {% if script %}
-        {{ script }}
-      {% endif %}
+      {{ result|safe }}
     </form>
   </div>
 
@@ -95,22 +94,22 @@
   <div class="content">
     <form action="/" method="post">
       {% csrf_token %}
-     
+
       <div class="fieldWrapper">
         {% for field in r41 %}
           {{ field.label_tag }} {{ field }}
         {% endfor %}
       </div>
       <br>
-      
-     
+
+
       <div class="fieldWrapper">
         {% for field in r42 %}
           {{ field.label_tag }} {{ field }}
         {% endfor %}
       </div>
       <br>
-     
+
       <div class="fieldWrapper">
         {% for field in r43 %}
           {{ field.label_tag }} {{ field }}
