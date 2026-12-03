@@ -1,8 +1,5 @@
-from django.forms import Form
 from django import forms
 
 
-class StoredForm(Form):
-    
+class StoredForm(forms.Form):
     field = forms.CharField()
-    
