@@ -128,7 +128,6 @@ Select your language:
                 ) +
                 "</OPTION>",
         );
-
         document.write("<OPTION value=2>English</OPTION>");
     </script>
 </select>
@@ -151,13 +150,9 @@ Blind XSS is a form of persistent (or stored) XSS where the malicious payload ex
 ### Example
 
 Let's say we have a web application with a customer support ticket feature where our customers would be able to send us suggestions or complaints about the service we are offering. This feature would be represented by a form with two fileds(sections) where input can be inserted, one meant for the name of the customer and the other for the complaint/suggestion itself.
+If the input doesn't get properly sanitized then you would be able to insert scripts inside the forms which would get executed on somebody else's computer the moment they open-up a page which loads the so called input.
 
-After sending out the completed form, it's contents are going to be stored by the web application to a server from which the information can be later retrieved in order to be viewed by somebody else, let's say an admin.
-
-Without proper sanitization, when the information is retrieved from the server and gets loaded to the admin's website/webapp everything is going to be inserted into the HTML of the website/webapp. And therefore, everything that somebody wrote in those two fields will endup getting treated as harmless text and copied directly into the source code of the website.
-
-In order for the website to load, it's HTML needs to be executed.
-So if the contents of the ticket would be:
+Let's say the default ticket would look something like this:
 
 ---
 
@@ -165,18 +160,17 @@ Name: Nancy
 Content: Had a great time there!
 ------
 
-The moment the website loads on the admin's end, it's HTML is going to look something like this:
+If we would insert the following line in one of the input fileds:
 
 ```html
-...
-<div class="ticket">
-    <h2>Ticket from: Nancy</h2>
-    <p>Had a great time there!</p>
-</div>
-...
+<script>
+    alert("Caught you without looking!");
+</script>
 ```
 
-But if we were to send a JS payload instead of the name we would end up with something like this:
+We would end up with the specific JavaScript command loaded inside the database as a seemingly proper and legit input.
+
+But the moment this content is retrieved from the database and loaded into the HTML page, the input itself, or script as we could call it now, would get executed instead of getting treated like simple plain text.
 
 ```html
 ...
@@ -191,8 +185,6 @@ But if we were to send a JS payload instead of the name we would end up with som
 ...
 ```
 
-In this instance, the moment the website loads and it gets to the <h2>...</h2> section, it will treat everything inside <script>...</script> as actual code to be ran, instead of simple plain text. So when that specific part of the code runs, it is going to display a popup alert on the page of whoever rendered it, in our case, the admin.
-
 Another example of such use would be:
 
 ```html
@@ -206,7 +198,7 @@ Another example of such use would be:
 ...
 ```
 
-Here the "src" inside <script> is going to tell the browser to execute the code found at the specific URL mentioned with the privileges of the admin's origin.
+Here the "src" inside <script> is going to tell the browser to execute the code found at the specific URL mentioned but with the privileges of the user's origin.
 
 ## Note
 
