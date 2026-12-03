@@ -2,7 +2,7 @@
 <html>
 <head>
   <meta charset="utf-8">
-  <title>Tactical Precision Dissaray</title>
+  <title>Tactical Precision Disarray</title>
   <style type="text/css">
     body {
       width: 800px;
@@ -11,7 +11,9 @@
   </style>
 </head>
 <body>
-  <h1>Tactical Precision Dissaray   </h1>
+  <h1>Tactical Precision Disarray</h1>
+
+  <p>Found something interesting? <a href="/report/">Report a link to the admin</a>.</p>
 
   <hr>
 
@@ -24,31 +26,21 @@ console.log(`.##.......########....###....##.....##.########.########.##.....##.
 .##.......##.......#########..##...##..##..........##....##.....##..##........##.##........##.......#########.##.......##......
 .##.......##.......##.....##...##.##...##..........##....##.....##..##..##....##.##........##.......##.....##.##....##.##......
 .########.########.##.....##....###....########....##....##.....##.####..######..##........########.##.....##..######..########`);
-  
-
- </script>
-
+  </script>
 
   <form action="/" method="post">
     {% csrf_token %}
     {% for field in data %}
     <div class="fieldWrapper">
-        {{ field.errors }}
-        {{ field.label_tag }} {{ field }}
-        {% if field.help_text %}
-        <p class="help">{{ field.help_text|safe }}</p>
-        {% endif %}
+      {{ field.errors }}
+      {{ field.label_tag }} {{ field }}
     </div>
     {% endfor %}
     <input type="submit" value="Submit">
-</form>
+  </form>
 
-{% if created %}
-
-
-Created array with the following:{{ created|safe }}
-
-{% endif %}
-
+  {% if created %}
+  Created array with the following:{{ created|safe }}
+  {% endif %}
 </body>
 </html>

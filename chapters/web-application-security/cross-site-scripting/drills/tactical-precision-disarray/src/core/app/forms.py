@@ -1,7 +1,7 @@
 from django import forms
 
-class Dissaray(forms.Form):
 
+class Disarray(forms.Form):
     field1 = forms.CharField(max_length=5, required=False)
     field2 = forms.CharField(max_length=5, required=False)
     field3 = forms.CharField(max_length=5, required=False)
@@ -15,7 +15,6 @@ class Dissaray(forms.Form):
     field11 = forms.CharField(max_length=5, required=False)
     field12 = forms.CharField(max_length=5, required=False)
     field13 = forms.CharField(max_length=5, required=False)
-    field14 = forms.CharField(max_length=5, required=False)
     field14 = forms.CharField(max_length=5, required=False)
     field15 = forms.CharField(max_length=5, required=False)
     field16 = forms.CharField(max_length=5, required=False)
