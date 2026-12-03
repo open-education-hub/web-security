@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Report to admin - Retrogenesis</title>
+  <style type="text/css">
+    body {
+      width: 800px;
+      margin: 20px auto;
+    }
+    input[type=text] {
+      width: 600px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Report to admin</h1>
+
+  <p>
+    Send the admin a page of this challenge, starting with <code>/</code>.
+    The admin opens it and, being thorough, clicks <em>Submit</em>.
+  </p>
+
+  <form action="/report/" method="post">
+    {% csrf_token %}
+    <input type="text" name="path" placeholder="/?field411=..." value="{{ path }}">
+    <input type="submit" value="Report">
+  </form>
+
+  {% if result == "solved" %}
+  <p>The admin saw your alert. Here is your flag: <strong>{{ flag }}</strong></p>
+  {% elif result == "nothing" %}
+  <p>The admin visited your page, but nothing happened.</p>
+  {% elif result == "busy" %}
+  <p>The admin is busy. Try again in a few seconds.</p>
+  {% elif result == "cooldown" %}
+  <p>Slow down! You can report one page every 10 seconds.</p>
+  {% elif result == "invalid" %}
+  <p>Invalid path. It must be a page of this challenge, such as <code>/?field411=abc</code>.</p>
+  {% endif %}
+
+  <p><a href="/">Back to the challenge</a></p>
+</body>
+</html>
