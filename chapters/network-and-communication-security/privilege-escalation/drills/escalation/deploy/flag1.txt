@@ -1,0 +1,3 @@
+Here's your first flag: __FLAG__
+
+Good luck escalating!

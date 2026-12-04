@@ -1,6 +1,6 @@
 #!/bin/bash
 
-port="${2:-2022}"
+port="${2:-2024}"
 
 # Precomputed password hash for "sparrow".
 hash='$6$d3PyMB0M$KMrLIrQ8lMnmxZRd2qEVdStQUjvDRFiKYvlH1.jhdqIJe.a2caa6zymb5RjbS0cvs0J0eOyJ1ZK4rBQfdbMqk0'

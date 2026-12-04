@@ -1,6 +1,6 @@
 Do you think is nothing to do? What about another flag little shrimp.
 
-Flag: SSS{gdb_3scalat0r_f0r_l1f3}
+Flag: __FLAG__
 
            \.   \.      __,-"-.__      ./   ./
        \.   \`.  \`.-'"" _,="=._ ""`-.'/  .'/   ./

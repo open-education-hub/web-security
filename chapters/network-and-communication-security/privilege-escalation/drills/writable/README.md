@@ -6,9 +6,9 @@ Writable ```/etc/passwd``` file.
 
 ## Exploit
 
-Connect with ssh to user ```jack:YvFWPeC7sTWJdaYQ```, port 2022.
+Connect with ssh to user ```jack:YvFWPeC7sTWJdaYQ```, port 2024.
 
-```ssh jack@<IP> -p 2022```
+```ssh jack@<IP> -p 2024```
 
 If you look at the ```/etc/passwd``` file we can see that our user account has read/write access.
 
