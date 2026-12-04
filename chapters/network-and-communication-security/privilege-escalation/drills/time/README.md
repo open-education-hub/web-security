@@ -9,7 +9,7 @@ One of the PATH directories is writable by our user, we may be able to create a 
 
 ## Exploit
 
-Connect with ssh to user ```time:EDBVCjNFAAzYedCX```, port 2022.
+Connect with ssh to user ```time:EDBVCjNFAAzYedCX```, port 2023.
 
 ### First escalation
 
