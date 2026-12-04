@@ -25,8 +25,8 @@ RUN chown root:root /home/wormhole/time-travel.py && chmod 0777 /home/wormhole/t
 RUN echo '* * * * * root /usr/bin/python /home/wormhole/time-travel.py' >> /etc/crontab
 
 # Flag readable only by root.
-COPY flag /root/flag.txt
-RUN chmod 400 /root/flag.txt
+ARG FLAG
+RUN printf '%s\n' "$FLAG" > /root/flag.txt && chmod 400 /root/flag.txt
 
 # Service startup scripts.
 COPY deploy/start-cron /usr/sbin/start-cron

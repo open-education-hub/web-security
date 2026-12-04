@@ -1,3 +1,0 @@
-Here's your first flag: SSS{1s_th1s_you_brutus}
-
-Good luck escalating!

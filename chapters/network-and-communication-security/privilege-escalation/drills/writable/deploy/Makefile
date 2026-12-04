@@ -1,13 +1,18 @@
+EXTERNAL_PORT := 2024
+INTERNAL_PORT := 22
+NAME := sss-web-privilege-escalation_writable
+FLAG := $(shell cat ../flag)
+
 run: build
-	docker run -d -it --hostname=writable -p 2022:22 --name sss-web-09_writable sss-web-09_writable
+	docker run -d -it --hostname=writable -p $(EXTERNAL_PORT):$(INTERNAL_PORT) --name $(NAME) $(NAME)
 
 build:
-	docker build -f Dockerfile -t sss-web-09_writable ..
+	docker build --build-arg FLAG=$(FLAG) -f Dockerfile -t $(NAME) ..
 
 stop:
-	docker stop sss-web-09_writable
+	docker stop $(NAME)
 
 clean: stop
-	docker rm sss-web-09_writable
+	docker rm $(NAME)
 
 .PHONY: build run stop clean

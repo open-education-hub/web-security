@@ -11,8 +11,8 @@ RUN useradd -rm -d /home/ubuntu -s /bin/bash -u 1000 jack && \
     echo "jack:YvFWPeC7sTWJdaYQ" | chpasswd
 
 # Flag readable only by root.
-COPY flag /root/flag.txt
-RUN chmod 400 /root/flag.txt
+ARG FLAG
+RUN printf '%s\n' "$FLAG" > /root/flag.txt && chmod 400 /root/flag.txt
 
 # Vulnerability: /etc/passwd is writable by unprivileged users.
 RUN chmod 0646 /etc/passwd

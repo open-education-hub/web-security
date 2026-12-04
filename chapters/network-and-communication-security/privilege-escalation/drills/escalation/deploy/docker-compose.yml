@@ -1,13 +1,12 @@
 version: '3'
 
-services: 
+services:
   escalation:
     platform: linux/amd64
-    container_name: "escalation"
+    container_name: "sss-web-privilege-escalation_escalation"
     hostname: "escalation"
     build:
       context: ..
       dockerfile: deploy/Dockerfile
     ports:
       - "5555:1234"
-

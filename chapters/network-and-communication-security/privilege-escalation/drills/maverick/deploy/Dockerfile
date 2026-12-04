@@ -19,8 +19,8 @@ RUN gcc /tmp/favorite-quote.c -o /home/maverick/scripts/favorite-quote && \
     rm -f /tmp/favorite-quote.c
 
 # Flag readable only by root.
-COPY flag /root/flag.txt
-RUN chmod 400 /root/flag.txt
+ARG FLAG
+RUN printf '%s\n' "$FLAG" > /root/flag.txt && chmod 400 /root/flag.txt
 
 RUN mkdir -p /run/sshd
 
