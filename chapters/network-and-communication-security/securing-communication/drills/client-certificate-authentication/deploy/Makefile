@@ -1,26 +1,22 @@
-HOST ?= 141.85.224.102
-# HOST ?= 127.0.0.1
+EXTERNAL_HTTP_PORT := 3180
+EXTERNAL_HTTPS_PORT := 31443
+NAME := securing-communication_client-certificate-authentication
+FLAG := $(shell cat ../flag)
 
-.PHONY: build run clean
+# Names the server certificate is valid for; the first one is the CN.
+SERVER_NAMES ?= 141.85.224.102 127.0.0.1 localhost host.docker.internal
 
 run: build
-	docker run -d -e HOST="$(HOST)" --hostname "$(HOST)" -p 3180:80 -p 31443:443 --name sss-web-03_client-certificate-auth -it sss-web-03_client-certificate-auth
+	docker run -d -p $(EXTERNAL_HTTP_PORT):80 -p $(EXTERNAL_HTTPS_PORT):443 --name $(NAME) -t $(NAME)
 
-build: Dockerfile
-	docker build --build-arg HOST="$(HOST)" -t sss-web-03_client-certificate-auth .
+build:
+	docker build --build-arg FLAG="$(FLAG)" --build-arg SERVER_NAMES="$(SERVER_NAMES)" -t $(NAME) -f Dockerfile ..
 
-regenerate-client-certs:
-	./create-cert ${HOST}
-	zip ../support/public.zip certs/ca.crt private/ca.key openssl.cnf
+stop:
+	docker stop $(NAME)
 
-regenerate-ca-certs:
-	./create-ca
-	zip ../support/public.zip certs/ca.crt private/ca.key openssl.cnf
+clean: stop
+	docker rm $(NAME)
+	docker image rm $(NAME):latest
 
-regenerate-all-certs:
-	make regenerate-ca-certs
-	make regenerate-client-certs
-
-clean:
-	docker stop sss-web-03_client-certificate-auth
-	docker rm -f sss-web-03_client-certificate-auth
+.PHONY: run build stop clean

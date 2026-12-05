@@ -1,0 +1,65 @@
+#!/bin/bash
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# Create a server key and certificate signed by the challenge CA:
+#   <ca_dir>/private/<common_name>.key
+#   <ca_dir>/certs/<common_name>.crt
+#
+# The certificate gets a Subject Alternative Name (SAN) entry for the common
+# name and for every extra name given, so clients (e.g. curl) can verify it
+# for any of these hosts. IPv4 addresses become IP entries, the rest DNS.
+
+set -euo pipefail
+
+if test $# -lt 2; then
+    echo "Usage: $0 <ca_dir> <common_name> [<extra_name> ...]" 1>&2
+    exit 1
+fi
+
+ca_dir="$1"
+name="$2"
+shift 1
+ca_pass="${CA_PASS:-sss-web-ca}"
+config="$(realpath "$(dirname "$0")/../openssl.cnf")"
+subj_prefix="/C=RO/ST=Bucharest/L=Bucharest/O=University POLITEHNICA of Bucharest/OU=Computer Science and Engineering Department"
+
+san=""
+for n in "$@"; do
+    if [[ "$n" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+        san="${san:+$san, }IP:$n"
+    else
+        san="${san:+$san, }DNS:$n"
+    fi
+done
+
+cd "$ca_dir"
+
+# Database files required by `openssl ca`.
+mkdir -p certs private newcerts
+touch index.txt index.txt.attr
+test -f serial || openssl rand -hex 16 > serial
+
+extfile="$(mktemp)"
+trap 'rm -f "$extfile" "$name.csr"' EXIT
+cat > "$extfile" <<END
+[ server_cert ]
+basicConstraints = CA:FALSE
+keyUsage = critical, digitalSignature, keyEncipherment
+extendedKeyUsage = serverAuth
+subjectAltName = $san
+END
+
+# Create key.
+openssl genrsa -out private/"$name".key 2048
+
+# Create certificate request.
+openssl req -config "$config" -key private/"$name".key \
+    -subj "$subj_prefix/CN=$name" -new -sha256 -out "$name".csr
+
+# Create certificate (signed by the CA).
+openssl ca -config "$config" -batch -passin pass:"$ca_pass" \
+    -extfile "$extfile" -extensions server_cert \
+    -days 3750 -notext -md sha256 -in "$name".csr -out certs/"$name".crt
+
+# Verify certificate.
+openssl verify -CAfile certs/ca.crt certs/"$name".crt

@@ -1,25 +1,44 @@
+# Build from the challenge directory: docker build -f deploy/Dockerfile .
+
+# Stage 1: create the server certificate (signed by the challenge CA) and the
+# page holding the flag.
+FROM debian:12-slim AS builder
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends openssl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY src/openssl.cnf /opt/client-cert/openssl.cnf
+COPY src/scripts/ /opt/client-cert/scripts/
+COPY src/ca/certs/ca.crt /ca/certs/ca.crt
+COPY src/ca/private/ca.key /ca/private/ca.key
+
+# Names the server certificate is valid for; the first one is the CN.
+ARG SERVER_NAMES="141.85.224.102 127.0.0.1 localhost host.docker.internal"
+RUN mkdir /out \
+    && set -- $SERVER_NAMES \
+    && bash /opt/client-cert/scripts/create-cert /ca "$@" \
+    && cp /ca/certs/"$1".crt /out/server.crt \
+    && cp /ca/private/"$1".key /out/server.key
+
+ARG FLAG
+COPY deploy/index.html /tmp/index.html
+RUN test -n "$FLAG" \
+    && sed "s/__FLAG__/${FLAG}/g" /tmp/index.html > /out/index.html
+
+# Stage 2: nginx requiring a client certificate signed by the challenge CA.
 FROM debian:12
-RUN apt update
-RUN apt install -y nginx
 
-ARG HOST
-COPY certs/$HOST.crt /etc/ssl/certs/
-COPY private/$HOST.key /etc/ssl/private/
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends nginx \
+    && rm -rf /var/lib/apt/lists/*
 
-COPY nginx-template.conf /etc/nginx/sites-available/$HOST
-RUN sed -i 's/__TEMPLATE__'/$HOST/g /etc/nginx/sites-available/$HOST
-RUN ln -sfn /etc/nginx/sites-available/$HOST /etc/nginx/sites-enabled/
+COPY deploy/nginx.conf /etc/nginx/sites-available/default
+COPY --from=builder /out/server.crt /etc/ssl/certs/server.crt
+COPY --from=builder /out/server.key /etc/ssl/private/server.key
+COPY --from=builder /ca/certs/ca.crt /etc/nginx/client_certs/ca.crt
+COPY --from=builder /out/index.html /var/www/html/index.html
 
-COPY index.html /var/www/html/
+EXPOSE 80 443
 
-RUN mkdir /etc/nginx/client_certs/
-COPY certs/ca.crt /etc/nginx/client_certs/
-
-RUN apt-get -y clean
-RUN rm -rf /var/lib/apt/lists/*
-
-COPY ./run.sh /usr/local/bin/
-CMD ["/usr/local/bin/run.sh"]
-
-USER root
-WORKDIR /root
+CMD ["nginx", "-g", "daemon off;"]
