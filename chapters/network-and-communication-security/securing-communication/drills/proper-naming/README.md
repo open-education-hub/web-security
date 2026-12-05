@@ -13,7 +13,32 @@ Solution script in `./solution/solution.sh`.
 
 Alternative:
 
-We can locally modify the remote hosts file (i.e., `/etc/hosts`):
+We can modify the local hosts file (i.e., `/etc/hosts`) to resolve the domain to the server:
 ```
 <IP>    smokey.burger.com
+```
+
+## Deploy
+
+```console
+make -C deploy
+```
+
+The challenge runs on port 3280.
+The flag is taken from `flag` when building the image.
+
+## Solution
+
+The solution runs in a container.
+
+Against a local deployment:
+
+```console
+make -C solution local
+```
+
+Against the remote deployment:
+
+```console
+make -C solution remote
 ```

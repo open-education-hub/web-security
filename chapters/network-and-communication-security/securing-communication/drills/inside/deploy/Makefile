@@ -1,11 +1,19 @@
-.PHONY: build run clean
+EXTERNAL_HTTP_PORT := 3380
+EXTERNAL_HTTPS_PORT := 33443
+NAME := securing-communication_inside
+FLAG := $(shell cat ../flag)
 
 run: build
-	docker run -d -p 3380:80 -p 33443:443 --name sss-web-03_inside -it sss-web-03_inside
+	docker run -d -p $(EXTERNAL_HTTP_PORT):80 -p $(EXTERNAL_HTTPS_PORT):443 --name $(NAME) -t $(NAME)
 
-build: Dockerfile
-	docker build --build-arg HOST="$(HOST)" -t sss-web-03_inside .
+build:
+	docker build --build-arg FLAG="$(FLAG)" -t $(NAME) -f Dockerfile ..
 
-clean:
-	docker stop sss-web-03_inside
-	docker rm -f sss-web-03_inside
+stop:
+	docker stop $(NAME)
+
+clean: stop
+	docker rm $(NAME)
+	docker image rm $(NAME):latest
+
+.PHONY: run build stop clean

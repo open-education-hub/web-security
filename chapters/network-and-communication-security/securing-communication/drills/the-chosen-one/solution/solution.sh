@@ -1,12 +1,20 @@
 #!/bin/bash
+#
+# Reference solution: find the only certificate signed by ca_two; its common
+# name is the flag.
 
-unzip -d . ../support/certs.zip
+set -euo pipefail
+
+archive="$(realpath "${1:-$(dirname "$0")/../support/certs.zip}")"
+
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+cd "$work"
+
+unzip -q "$archive"
 
 for i in $(seq 1 100); do
-    openssl verify -CAfile ./certs/ca_two.crt ./certs/"$i".crt > /dev/null 2>&1
-    if test "$?" -eq 0; then
+    if openssl verify -CAfile ./certs/ca_two.crt ./certs/"$i".crt > /dev/null 2>&1; then
         openssl x509 -noout -subject -in ./certs/"$i".crt | grep -o 'SSS{.*}'
     fi
 done
-
-rm -rf ./certs/ *.crt

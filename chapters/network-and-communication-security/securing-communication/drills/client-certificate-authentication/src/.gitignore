@@ -1,0 +1,7 @@
+/ca/index.txt*
+/ca/serial*
+/ca/newcerts/
+/ca/certs/*
+!/ca/certs/ca.crt
+/ca/private/*
+!/ca/private/ca.key
