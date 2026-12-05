@@ -1,14 +1,15 @@
-.PHONY: all clean
+IMAGE := securing-communication_inspect-me-pem-gen
 
-all: public.tar
+# Run the generator image with the challenge directory mounted, as the current
+# user, so generated files are not owned by root.
+DOCKER_RUN := docker run --rm --user "$(shell id -u):$(shell id -g)" \
+	-v "$(CURDIR)/..:/challenge:z" -w /challenge $(IMAGE)
 
-public.tar: example.crt
-	tar cf $@ $^
+.PHONY: all build
 
-example.crt:
-	./generate_self_signed_cert.sh
+# Create ../support/example.crt, the certificate handed to participants.
+all: build
+	$(DOCKER_RUN) generate_self_signed_cert.sh flag support/example.crt
 
-clean:
-	-rm -f example.key example.crt
-	-rm -f public.tar
-	-rm -f *~
+build:
+	docker build -t $(IMAGE) .
