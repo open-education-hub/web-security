@@ -22,4 +22,29 @@ openssl s_client -connect $ip:33443 -servername spqr.net -showcerts </dev/null 2
 
 If we also add `| grep SSS`, this gives us the flag.
 
-Solution script in `../sol/solution.sh`.
+Solution script in `sol/solution.sh`.
+
+## Deploy
+
+```console
+make -C deploy
+```
+
+The challenge runs on ports 3380 (HTTP) and 33443 (HTTPS).
+The certificates are created when building the image (`src/generate_self_signed_certs.sh`); the flag is taken from `flag`.
+
+## Solution
+
+The solution runs in a container.
+
+Against a local deployment:
+
+```console
+make -C sol local
+```
+
+Against the remote deployment:
+
+```console
+make -C sol remote
+```
