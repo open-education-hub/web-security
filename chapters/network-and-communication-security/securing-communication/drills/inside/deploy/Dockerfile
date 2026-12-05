@@ -1,25 +1,38 @@
+# Build from the challenge directory: docker build -f deploy/Dockerfile .
+
+# Stage 1: create the certificates of the two virtual hosts; the flag goes in
+# the spqr.net certificate.
+FROM debian:12-slim AS builder
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends openssl \
+    && rm -rf /var/lib/apt/lists/*
+
+ARG FLAG
+COPY src/generate_self_signed_certs.sh /usr/local/bin/generate_self_signed_certs.sh
+RUN test -n "$FLAG" \
+    && bash /usr/local/bin/generate_self_signed_certs.sh "$FLAG" /out
+
+# Stage 2: nginx serving pax.imperia.org (default) and spqr.net.
 FROM debian:12
-RUN apt update
-RUN apt install -y nginx
 
-COPY spqr.net.crt /etc/ssl/certs/
-COPY spqr.net.key /etc/ssl/private/
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends nginx \
+    && rm -rf /var/lib/apt/lists/*
 
-COPY pax.imperia.org.crt /etc/ssl/certs/
-COPY pax.imperia.org.key /etc/ssl/private/
+COPY --from=builder /out/spqr.net.crt /out/pax.imperia.org.crt /etc/ssl/certs/
+COPY --from=builder /out/spqr.net.key /out/pax.imperia.org.key /etc/ssl/private/
 
-COPY spqr.net.conf /etc/nginx/sites-available/spqr.net.conf
-COPY pax.imperia.org.conf /etc/nginx/sites-available/pax.imperia.org.conf
+COPY deploy/spqr.net.conf /etc/nginx/sites-available/spqr.net.conf
+COPY deploy/pax.imperia.org.conf /etc/nginx/sites-available/pax.imperia.org.conf
 
-RUN rm /etc/nginx/sites-enabled/default
-RUN ln -sfn /etc/nginx/sites-available/spqr.net.conf /etc/nginx/sites-enabled/
-RUN ln -sfn /etc/nginx/sites-available/pax.imperia.org.conf /etc/nginx/sites-enabled/
+RUN rm /etc/nginx/sites-enabled/default \
+    && ln -sfn /etc/nginx/sites-available/spqr.net.conf /etc/nginx/sites-enabled/ \
+    && ln -sfn /etc/nginx/sites-available/pax.imperia.org.conf /etc/nginx/sites-enabled/
 
-COPY spqr.net/html/index.html /var/www/spqr.net/html/index.html
-COPY pax.imperia.org/html/index.html /var/www/pax.imperia.org/html/index.html
+COPY deploy/spqr.net/html/index.html /var/www/spqr.net/html/index.html
+COPY deploy/pax.imperia.org/html/index.html /var/www/pax.imperia.org/html/index.html
 
-COPY ./run.sh /usr/local/bin/
-CMD ["/usr/local/bin/run.sh"]
+EXPOSE 80 443
 
-USER root
-WORKDIR /root
+CMD ["nginx", "-g", "daemon off;"]
