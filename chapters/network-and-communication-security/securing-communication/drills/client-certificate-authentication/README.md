@@ -9,10 +9,10 @@ See the `../../media/client-certificate-authentication/` folder for details.
 
 - `src/`: CA and scripts that generate the certificates and the archive handed to participants
 - `deploy/`: `nginx` server that requires a client certificate signed by the challenge CA
-- `sol/`: solution script
+- `sol/`: reference solution
 - `support/`: generated archive handed to participants (`public.zip`, not committed)
 
-Generating the certificates and deploying the challenge run in containers, so only Docker is required.
+Everything runs in containers, so only Docker is required.
 
 ## Generate
 
@@ -50,6 +50,27 @@ Without a valid client certificate, the server returns `403 Forbidden`.
 
 ## Solution
 
-Solution script in `sol/solution.sh`, but it needs to be updated, i.e., create the client certificate from the files provided in the archive given to the participants.
+The solution runs in a container and only uses the files in `support/public.zip`.
+It creates a client key and certificate request, signs the request with the CA (using `openssl ca` and the provided `openssl.cnf`), then connects to the server with the client certificate.
+
+Against a local deployment:
+
+```console
+make -C sol local
+```
+
+For a deployment on another host or port, set `HOST` and `PORT`:
+
+```console
+make -C sol local HOST=<host> PORT=<port>
+```
+
+`HOST` must be one of the `SERVER_NAMES` the server certificate was created for.
+
+Against the remote deployment:
+
+```console
+make -C sol remote
+```
 
 If they manage to successfully connect, they will be prompted the flag.
