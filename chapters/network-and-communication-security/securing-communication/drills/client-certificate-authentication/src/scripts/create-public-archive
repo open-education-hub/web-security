@@ -1,0 +1,35 @@
+#!/bin/bash
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# Create the archive handed to participants. It contains:
+#   certs/ca.crt   - CA certificate
+#   private/ca.key - CA private key (encrypted; the password is a hint in the
+#                    ../../media/client-certificate-authentication/ folder)
+#   openssl.cnf    - OpenSSL configuration used to sign certificates
+#
+# With these, participants create a client certificate signed by the same CA
+# the server trusts.
+
+set -euo pipefail
+
+if test $# -ne 2; then
+    echo "Usage: $0 <ca_dir> <output_zip>" 1>&2
+    exit 1
+fi
+
+ca_dir="$(realpath "$1")"
+output="$(realpath -m "$2")"
+config="$(realpath "$(dirname "$0")/../openssl.cnf")"
+
+staging="$(mktemp -d)"
+trap 'rm -rf "$staging"' EXIT
+
+mkdir -p "$staging/certs" "$staging/private" "$(dirname "$output")"
+cp "$ca_dir/certs/ca.crt" "$staging/certs/"
+cp "$ca_dir/private/ca.key" "$staging/private/"
+cp "$config" "$staging/"
+
+rm -f "$output"
+(cd "$staging" && zip -X "$output" certs/ca.crt private/ca.key openssl.cnf)
+
+echo "Created $output"

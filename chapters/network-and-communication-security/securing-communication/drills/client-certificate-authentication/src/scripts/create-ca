@@ -1,0 +1,42 @@
+#!/bin/bash
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# Create the root certificate authority (CA) of the challenge:
+#   <ca_dir>/private/ca.key  - CA private key, encrypted with $CA_PASS
+#   <ca_dir>/certs/ca.crt    - self-signed CA certificate
+#
+# Based on https://jamielinux.com/docs/openssl-certificate-authority/create-the-root-pair.html
+#
+# The CA is committed in the repository (src/ca/) and is also handed to the
+# participants (see create-public-archive). Regenerating it invalidates the
+# archive already given to participants, so it requires FORCE=1.
+
+set -euo pipefail
+
+if test $# -ne 1; then
+    echo "Usage: $0 <ca_dir>" 1>&2
+    exit 1
+fi
+
+ca_dir="$1"
+ca_pass="${CA_PASS:-sss-web-ca}"
+config="$(realpath "$(dirname "$0")/../openssl.cnf")"
+subj_prefix="/C=RO/ST=Bucharest/L=Bucharest/O=University POLITEHNICA of Bucharest/OU=Computer Science and Engineering Department"
+
+if test -f "$ca_dir/private/ca.key" && test "${FORCE:-0}" != "1"; then
+    echo "$ca_dir/private/ca.key already exists; use FORCE=1 to overwrite it." 1>&2
+    exit 1
+fi
+
+mkdir -p "$ca_dir/certs" "$ca_dir/private"
+cd "$ca_dir"
+
+# Create root key.
+openssl genrsa -aes256 -out private/ca.key -passout pass:"$ca_pass" 4096
+
+# Create root certificate.
+openssl req -config "$config" -key private/ca.key -passin pass:"$ca_pass" \
+    -subj "$subj_prefix/CN=ca.security.cs.pub.ro" \
+    -new -x509 -days 3750 -sha256 -extensions v3_ca -out certs/ca.crt
+
+echo "Created CA in $ca_dir"
