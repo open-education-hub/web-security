@@ -1,38 +1,63 @@
 #!/bin/bash
-port=31443
+#
+# Reference solution for "Client Certificate Authentication".
+#
+# Meant to run inside the solver container (see Makefile), with the archive
+# handed to participants (public.zip) available at $ARCHIVE.
+# Steps:
+#   1. Unpack the CA certificate, the encrypted CA key and openssl.cnf.
+#   2. Create a client key and a certificate signing request (CSR).
+#   3. Sign the CSR with the CA (its password is a hint in the
+#      ../../media/client-certificate-authentication/ folder).
+#   4. Connect to the server with the client certificate and get the flag.
 
-if [[ $1 == "local" ]]
-then
+set -euo pipefail
+
+port=31443
+archive="${ARCHIVE:-/support/public.zip}"
+ca_pass=sss-web-ca
+
+if [[ $# -eq 1 ]] && [[ $1 == "local" ]]; then
     host='127.0.0.1'
-elif [[ $1 == "remote" ]] && [[ -z $2 ]]
-then
+elif [[ $# -eq 1 ]] && [[ $1 == "remote" ]]; then
     host='141.85.224.102'
-elif [[ $# -ne 2 ]]
-then
-    echo "Usage:"
-    echo $0" {local,remote}"
-    echo "or"
-    echo $0" <host> <port>"
-    exit 1
-else
+elif [[ $# -eq 2 ]]; then
     host=$1
     port=$2
+else
+    echo "Usage:"
+    echo "$0 {local,remote}"
+    echo "or"
+    echo "$0 <host> <port>"
+    exit 1
 fi
 
-curl --cacert ../deploy/certs/ca.crt --cert ../deploy/certs/$host.crt --key ../deploy/private/$host.key https://$host:$port -s | grep SSS
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+cd "$work"
 
-# TODO update the solution to use the files from the archive received by the participants, i.e., create a new client cert from it
+# 1. Unpack the files given to participants.
+unzip -q "$archive"
 
-pass=sss-web-ca
+# 2. Create the client key and the CSR. The CA policy (`policy_strict` in
+# openssl.cnf) requires the country, state and organization to match the CA.
+openssl genrsa -out client.key 2048 2> /dev/null
+openssl req -config openssl.cnf -key client.key -new -sha256 \
+    -subj "/C=RO/ST=Bucharest/O=University POLITEHNICA of Bucharest/CN=sss-player" \
+    -out client.csr
 
-# unzip -d . ../support/certs.zip
-# # openssl rsa -in ./private/ca.key -out ca_decrypted.key
-# openssl genrsa -out client.key 2048
-# # openssl req -config openssl.cnf -key client.key -subj "/C=RO/ST=Bucharest/L=Bucharest/O=University POLITEHNICA of Bucharest/OU=Computer Science and Engineering Department/CN=client" -new -sha256 -out client.csr
-# openssl req -key client.key -subj "/C=RO/ST=Bucharest/L=Bucharest/O=University POLITEHNICA of Bucharest/OU=Computer Science and Engineering Department/CN=client" -new -sha256 -out client.csr
-# # yes y | openssl ca -config openssl.cnf -passin pass:sss-web-ca -days 3750 -notext -md sha256 -in client.csr -out client.crt
-# yes y | openssl ca -passin pass:sss-web-ca -days 3750 -notext -md sha256 -in client.csr -out client.crt
+# 3. Sign the CSR with the CA. `openssl ca` needs its database files.
+mkdir -p newcerts
+touch index.txt
+openssl rand -hex 16 > serial
+openssl ca -config openssl.cnf -batch -passin pass:"$ca_pass" \
+    -days 30 -notext -md sha256 -in client.csr -out client.crt 2> /dev/null
+openssl verify -CAfile certs/ca.crt client.crt
 
-# openssl req -new -key client.key -out client.csr -subj "/CN=ctf-player"
-# openssl x509 -req -days 365 -in client.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out client.crt
-# openssl s_client -connect $ip:$port -servername spqr.net -showcerts </dev/null 2>/dev/null | openssl x509 -text -noout | grep SSS
+# 4. Connect without and with the client certificate.
+url="https://$host:$port/"
+status=$(curl -s -o /dev/null -w '%{http_code}' --cacert certs/ca.crt "$url" || true)
+echo "Without client certificate: HTTP $status"
+
+curl -sS --cacert certs/ca.crt --cert client.crt --key client.key "$url" \
+    | grep -o 'SSS{[^}]*}'
