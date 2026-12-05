@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Report to admin - God Complex</title>
+  <style type="text/css">
+    body {
+      width: 800px;
+      margin: 20px auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>Report to admin</h1>
+
+  <p>
+    The admin opens <a href="{% url 'preview' player %}">your preview</a> in their
+    own browser. Make it pop an alert there to get the flag.
+  </p>
+
+  <form action="{% url 'report' %}" method="post">
+    {% csrf_token %}
+    <input type="submit" value="Report my preview">
+  </form>
+
+  {% if result == "solved" %}
+  <p>The admin saw your alert. Here is your flag: <strong>{{ flag }}</strong></p>
+  {% elif result == "nothing" %}
+  <p>The admin visited your preview, but nothing happened.</p>
+  {% elif result == "busy" %}
+  <p>The admin is busy. Try again in a few seconds.</p>
+  {% elif result == "cooldown" %}
+  <p>Slow down! You can report your preview once every 10 seconds.</p>
+  {% endif %}
+
+  <p><a href="{% url 'page' %}">Back to the challenge</a></p>
+</body>
+</html>

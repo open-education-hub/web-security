@@ -1,38 +1,42 @@
-Challenge connected to stored XSS.
+# Name: God Complex
 
+## Description
 
+A stored cross-site scripting challenge, where the payload is put together from several entries.
 
-Name: Web: Challenges: God Complex
-Description
------------
-A more complex challenge for reflected XSS, derived from the tactical precision disarray.
+Pop an alert in the browser of the admin to get the flag from http://141.85.224.101:30027.
 
-Hint: programming a solution get the right order.
+Every entry you submit is saved for you, and `/preview/<id>/` builds an XML document from your last entries.
+The admin opens your preview when you report it at `/report/`.
 
-No instrument or programming should be needed to solve this challenge.
-
+Hint: get the right order.
 
 Score: 150
 
-Vulnerability
--------------
+## Vulnerability
 
-Constructed payload by multiple fields.
+Stored cross-site scripting.
+The preview is an XML document with 25 random elements, served as `application/xhtml+xml`.
+One of them is built from your last 4 entries: from the oldest, they give the attribute name, the attribute value, the text and the tag name.
+The text is escaped, but nothing stops the tag from being an `XHTML` script.
+If the document is not valid XML, all your entries are deleted.
 
+## Exploit
 
-Exploit
--------
+We submit, in this order: `xmlns:x`, `http://www.w3.org/1999/xhtml`, `alert(1)` and `x:script`.
+They build `<x:script xmlns:x="http://www.w3.org/1999/xhtml">alert(1)</x:script>` inside the preview.
+Then we report the preview, the admin opens it and the report page shows the flag.
 
-No need for one it can be  tried easily manually.
+Script in `./sol/solution.sh`
 
-or go to sol.txt.
+## Environment
 
-Environment
------------
+Django web application with a headless Chromium admin bot (Playwright), which runs in a Docker container built from the files in the `deploy/` folder.
 
-django and python 
+## Deploy
 
-Deploy
-------
+Copy `deploy/` folder and run `make run`.
 
-bash deploy.sh
+If you need to update the image and container, remove the old container with `make clean` and update the image (and container) using `make`.
+
+It is not possible to update the container without updating the image first.

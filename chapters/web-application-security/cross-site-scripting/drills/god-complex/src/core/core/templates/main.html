@@ -12,18 +12,30 @@
 </head>
 <body>
   <h1>God Complex</h1>
+
+  <p>
+    <a href="{% url 'preview' player %}">See your preview</a> or
+    <a href="{% url 'report' %}">report it to the admin</a>.
+  </p>
+
   <hr>
-  
+
+  {% if broken %}
+  <p>
+    You are on the good road, keep trying! Hint: make the right order!
+    Btw: every time this happens your entries get deleted! :)
+  </p>
+  {% endif %}
+
   <form action="/" method="post">
     {% csrf_token %}
     {% for field in form %}
     <div class="fieldWrapper">
-        {{ field.errors }}
-        {{ field.label_tag }} {{ field }}
+      {{ field.errors }}
+      {{ field.label_tag }} {{ field }}
     </div>
     {% endfor %}
     <input type="submit" value="Submit">
-</form>
-
+  </form>
 </body>
 </html>

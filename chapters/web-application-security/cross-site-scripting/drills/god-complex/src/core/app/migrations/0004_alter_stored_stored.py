@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('app', '0003_stored_created_at'),
+        ("app", "0003_stored_created_at"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='stored',
-            name='stored',
+            model_name="stored",
+            name="stored",
             field=models.CharField(max_length=100),
         ),
     ]
