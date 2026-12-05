@@ -1,31 +1,18 @@
 #!/bin/bash
+#
+# Create a CA: private/<ca_name>.key (password sss-web-<ca_name>) and
+# certs/<ca_name>.crt.
+
+set -euo pipefail
 
 if test $# -ne 1; then
-    echo "Usage: $0 <ca_name>"
+    echo "Usage: $0 <ca_name>" 1>&2
     exit 1
 fi
 
 ca_name="$1"
 
-if test ! -d certs; then
-    mkdir certs
-fi
-
-if test ! -d crl; then
-    mkdir crl
-fi
-
-if test ! -d csr; then
-    mkdir csr
-fi
-
-if test ! -d newcerts; then
-    mkdir newcerts
-fi
-
-if test ! -d private; then
-    mkdir private
-fi
+mkdir -p certs crl csr newcerts private
 
 touch index.txt
 echo 1000 > serial

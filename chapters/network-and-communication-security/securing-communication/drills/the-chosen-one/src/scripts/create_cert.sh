@@ -1,4 +1,9 @@
 #!/bin/bash
+#
+# Create certs/<cert_name>.crt, signed by the <ca_name> CA, with <flag> as the
+# common name.
+
+set -euo pipefail
 
 if test $# -ne 3; then
     echo "Usage: $0 <ca_name> <cert_name> <flag>" 1>&2
@@ -9,7 +14,7 @@ ca_name="$1"
 cert_name="$2"
 flag="$3"
 
-rm index.*
+rm -f index.txt*
 touch index.txt
 touch index.txt.attr
 
@@ -20,7 +25,7 @@ openssl genrsa -out private/"$cert_name".key 2048
 openssl req -config openssl_"$ca_name".cnf -key private/"$cert_name".key -subj "/C=RO/ST=Bucharest/L=Bucharest/O=University POLITEHNICA of Bucharest/OU=Computer Science and Engineering Department/CN=$flag" -new -sha256 -out csr/"$cert_name".csr
 
 # Create certificate (with CA).
-yes y | openssl ca -config openssl_"$ca_name".cnf -passin pass:sss-web-"$ca_name" -days 3750 -notext -md sha256 -in csr/"$cert_name".csr -out certs/"$cert_name".crt
+openssl ca -config openssl_"$ca_name".cnf -batch -passin pass:sss-web-"$ca_name" -days 3750 -notext -md sha256 -in csr/"$cert_name".csr -out certs/"$cert_name".crt
 
 # Verify certificate.
 openssl verify -CAfile certs/"$ca_name".crt certs/"$cert_name".crt
