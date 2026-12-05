@@ -1,35 +1,41 @@
-Challenge connected to stored XSS.
+# Name: Miami Disco
 
+## Description
 
+A stored cross-site scripting challenge, in a page served as XML.
 
+Pop an alert in the browser of the admin to get the flag from http://141.85.224.101:30026.
 
-Name: Web: Challenges: Miami Disco
-Description
------------
-A more complex challenge for stored XSS, derived from the tactical precision disarray.
+Everything you submit is saved in your own list, at `/list/<id>/`.
+The admin opens your list when you report it at `/report/`.
 
-Hint: check some xml xss payloads
+Hint: check some XML payloads.
 
 Score: 10
 
-Vulnerability
--------------
+## Vulnerability
 
-Constructed payload for xml.
+Stored cross-site scripting.
+The newest entry of the list is printed without escaping, in a page served as `application/xhtml+xml`.
+In an XML document, a plain `<script>` tag is not an HTML element and the browser does not run it.
+The tag has to declare the `XHTML` namespace, such as `<x:script xmlns:x="http://www.w3.org/1999/xhtml">`.
+Older entries are replaced by their hash, so only the newest one counts.
 
-Exploit
--------
+## Exploit
 
-No need for one it can be  tried easily manually.
+We submit `<x:script xmlns:x="http://www.w3.org/1999/xhtml">alert(1)</x:script>` and report our list.
+The admin opens it, the script runs and the report page shows the flag.
 
-or go to sol.txt.
+Script in `./sol/solution.sh`
 
-Environment
------------
+## Environment
 
-django and python 
+Django web application with a headless Chromium admin bot (Playwright), which runs in a Docker container built from the files in the `deploy/` folder.
 
-Deploy
-------
+## Deploy
 
-bash deploy.sh
+Copy `deploy/` folder and run `make run`.
+
+If you need to update the image and container, remove the old container with `make clean` and update the image (and container) using `make`.
+
+It is not possible to update the container without updating the image first.

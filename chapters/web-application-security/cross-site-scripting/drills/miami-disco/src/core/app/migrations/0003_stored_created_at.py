@@ -5,15 +5,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('app', '0002_rename_control_stored'),
+        ("app", "0002_rename_control_stored"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='stored',
-            name='created_at',
+            model_name="stored",
+            name="created_at",
             field=models.DateTimeField(blank=True, default=datetime.datetime.now),
         ),
     ]

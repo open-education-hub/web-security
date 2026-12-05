@@ -11,7 +11,12 @@
   </style>
 </head>
 <body>
-  <h1>Miami Disco  </h1>
+  <h1>Miami Disco</h1>
+
+  <p>
+    <a href="{% url 'list' player %}">See your list</a> or
+    <a href="{% url 'report' %}">report it to the admin</a>.
+  </p>
 
   <hr>
 
@@ -19,21 +24,11 @@
     {% csrf_token %}
     {% for field in form %}
     <div class="fieldWrapper">
-        {{ field.errors }}
-        {{ field.label_tag }} {{ field }}
+      {{ field.errors }}
+      {{ field.label_tag }} {{ field }}
     </div>
     {% endfor %}
     <input type="submit" value="Submit">
-</form>
-
-{% if stored %}
-  Number of stored: {{ stored|length }}
-  <ul>
-    {% for s in stored%}
-      <li>{{s.stored}}</li>
-    {% endfor %}
-  </ul>
-  
-{% endif %}
+  </form>
 </body>
 </html>
