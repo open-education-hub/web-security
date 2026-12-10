@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Ticket #{{ ticket.id }} &mdash; Night Shift Review</title>
+</head>
+<body>
+    <nav><a href="/admin/">Admin Dashboard</a></nav>
+    <h1>Ticket #{{ ticket.id }}</h1>
+    <p><strong>From:</strong> {{ ticket.name }}</p>
+    <div class="ticket-content">{{ ticket.content|safe }}</div>
+</body>
+</html>

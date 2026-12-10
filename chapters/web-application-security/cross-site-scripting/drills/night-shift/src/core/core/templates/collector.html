@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collector &mdash; Night Shift</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 820px; margin: 2rem auto; padding: 0 1rem; background: #0f172a; color: #e2e8f0; }
+        .card { background: #1e293b; padding: 1.25rem; border-radius: 8px; margin-bottom: 1rem; border: 1px solid #334155; }
+        pre { background: #0f172a; padding: 0.75rem; border-radius: 6px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+        code { background: #0f172a; padding: 0.15rem 0.4rem; border-radius: 4px; color: #38bdf8; }
+        a { color: #38bdf8; }
+        button { padding: 0.45rem 0.9rem; background: #dc2626; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Your Private Collector</h1>
+    <p><a href="/">&larr; Back to Support Desk</a></p>
+    <p>Collector endpoint: <code>/c/{{ collector_id }}</code></p>
+
+    <form method="post" action="/c/{{ collector_id }}/view" style="margin-bottom: 1rem;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="clear">
+        <button type="submit">Clear Captures</button>
+    </form>
+
+    {% if captures %}
+        {% for cap in captures %}
+            <div class="card">
+                <strong>{{ cap.method }}</strong> &mdash; {{ cap.created_at }}
+                {% if cap.query %}
+                    <p>Query:</p>
+                    <pre>{{ cap.query }}</pre>
+                {% endif %}
+                {% if cap.body %}
+                    <p>Body:</p>
+                    <pre>{{ cap.body }}</pre>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="card">No requests captured yet.</div>
+    {% endif %}
+</body>
+</html>
