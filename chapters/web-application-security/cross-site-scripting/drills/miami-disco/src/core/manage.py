@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# SPDX-License-Identifier: BSD-3-Clause
 """Django's command-line utility for administrative tasks."""
 import os
 import sys
