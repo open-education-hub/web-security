@@ -34,7 +34,8 @@ Django web application with a headless Chromium admin bot (Playwright), which ru
 
 ## Deploy
 
-Copy `deploy/` folder and run `make run`.
+From the `deploy/` folder, run `make run`.
+The image is built from the folder of the challenge, so `src/` and `flag` have to be next to `deploy/`.
 
 If you need to update the image and container, remove the old container with `make clean` and update the image (and container) using `make`.
 
