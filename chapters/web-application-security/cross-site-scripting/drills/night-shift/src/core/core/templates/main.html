@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Night Shift Support Desk</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; background: #0f172a; color: #e2e8f0; }
+        .card { background: #1e293b; padding: 1.5rem; border-radius: 8px; margin-bottom: 1.25rem; border: 1px solid #334155; }
+        label { display: block; margin-top: 0.75rem; font-weight: 600; }
+        input, textarea { width: 100%; box-sizing: border-box; margin-top: 0.25rem; padding: 0.5rem; border-radius: 4px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; }
+        button { margin-top: 1rem; padding: 0.6rem 1.2rem; background: #3b82f6; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; }
+        button:hover { background: #2563eb; }
+        code { background: #0f172a; padding: 0.15rem 0.4rem; border-radius: 4px; color: #38bdf8; }
+        a { color: #38bdf8; }
+        .ok { padding: 0.75rem; background: #14532d; border-radius: 6px; margin-bottom: 1rem; }
+        .err { padding: 0.75rem; background: #7f1d1d; border-radius: 6px; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <h1>Night Shift Support Desk</h1>
+    <p>Submit a support ticket below. Our night-shift administrator reviews incoming tickets from their authenticated dashboard (<code>/admin/</code>).</p>
+
+    {% if status_message %}
+        <div class="ok">{{ status_message }}</div>
+    {% endif %}
+    {% if error_message %}
+        <div class="err">{{ error_message }}</div>
+    {% endif %}
+
+    <div class="card">
+        <h2>Submit a Ticket</h2>
+        <form method="post" action="/">
+            {% csrf_token %}
+            <label for="id_name">Name</label>
+            {{ form.name }}
+            <label for="id_content">Message</label>
+            {{ form.content }}
+            <button type="submit">Send to Night Shift</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Your Personal Collector</h2>
+        <p>Send callback requests (GET or POST) to: <code id="collector-endpoint">/c/{{ collector_id }}</code></p>
+        <p><a href="/c/{{ collector_id }}/view">View your captured requests</a> (private to your session).</p>
+    </div>
+
+    {% if recent_tickets %}
+    <div class="card">
+        <h2>Your Recent Tickets</h2>
+        <ul>
+            {% for ticket in recent_tickets %}
+                <li>Ticket #{{ ticket.id }} ({{ ticket.name }}) &mdash; {% if ticket.reviewed %}Reviewed{% else %}Pending review{% endif %}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+</body>
+</html>
