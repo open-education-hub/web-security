@@ -4,10 +4,12 @@ import os
 import secrets
 import threading
 import time
+from datetime import timedelta
 
 from django.core.signing import BadSignature
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils import timezone
 
 from . import bot
 from .forms import StoredForm
@@ -18,6 +20,7 @@ FLAG = os.environ.get("FLAG", "SSS{this_is_not_the_real_flag}")
 PLAYER_COOKIE = "player"
 REPORT_COOLDOWN = 10  # seconds between two reports of the same player
 KEEP_ENTRIES = 20  # entries kept in the list of a player
+ENTRY_LIFETIME = timedelta(days=1)  # older entries are deleted
 
 _last_report = {}
 _last_report_lock = threading.Lock()
@@ -48,11 +51,22 @@ def _too_soon(player):
         return False
 
 
+def _delete_old_entries():
+    """Delete the entries of every player that are older than a day.
+
+    Players are never removed, so without this the database would grow with
+    every new player cookie.
+    """
+    Stored.objects.filter(created_at__lt=timezone.now() - ENTRY_LIFETIME).delete()
+
+
 def page(request):
     player = _player_id(request) or secrets.token_hex(16)
     form = StoredForm(request.POST or None)
 
     if request.method == "POST" and form.is_valid():
+        _delete_old_entries()
+
         # Only the newest entry is shown as it was written, the older ones
         # are replaced by their hash.
         last = Stored.objects.filter(player=player).order_by("id").last()

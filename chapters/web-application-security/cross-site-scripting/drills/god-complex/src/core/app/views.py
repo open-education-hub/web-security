@@ -6,12 +6,14 @@ import string
 import threading
 import time
 import xml.etree.ElementTree as ET
+from datetime import timedelta
 from xml.dom import minidom
 
 from django.core.signing import BadSignature
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils import timezone
 
 from . import bot
 from .forms import StoredForm
@@ -22,6 +24,7 @@ FLAG = os.environ.get("FLAG", "SSS{this_is_not_the_real_flag}")
 PLAYER_COOKIE = "player"
 REPORT_COOLDOWN = 10  # seconds between two reports of the same player
 USED_ENTRIES = 4  # attribute name, attribute value, text and tag name
+ENTRY_LIFETIME = timedelta(days=1)  # older entries are deleted
 
 _last_report = {}
 _last_report_lock = threading.Lock()
@@ -92,12 +95,23 @@ def build_preview(player):
         return None
 
 
+def _delete_old_entries():
+    """Delete the entries of every player that are older than a day.
+
+    Players are never removed, so without this the database would grow with
+    every new player cookie.
+    """
+    Stored.objects.filter(created_at__lt=timezone.now() - ENTRY_LIFETIME).delete()
+
+
 def page(request):
     player = _player_id(request) or secrets.token_hex(16)
     form = StoredForm(request.POST or None)
     context = {"form": form, "player": player}
 
     if request.method == "POST" and form.is_valid():
+        _delete_old_entries()
+
         entry = form.save(commit=False)
         entry.player = player
         entry.save()
